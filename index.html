@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ДОБРО ПОЖАЛОВАТЬ</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
+body{background:#050505;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative}
+.eyes{position:fixed;inset:0;pointer-events:none;z-index:1}
+.eye{position:absolute;width:85px;height:45px;opacity:0;transform:scaleY(.05) scaleX(.8);filter:blur(4px);transition:opacity 1.2s,transform .9s cubic-bezier(.16,1,.3,1),filter 1s}
+.eye.vis{opacity:.55;transform:scaleY(1) scaleX(1);filter:blur(0);animation:blink 7s infinite}
+.e1{top:18%;left:12%;animation-delay:.5s}.e2{top:18%;right:12%;animation-delay:2.1s}
+.e3{top:47%;left:6%;animation-delay:3.7s}.e4{top:45%;right:6%;animation-delay:1.4s}
+.e5{bottom:13%;left:10%;animation-delay:4.2s}.e6{bottom:11%;right:10%;animation-delay:2.9s}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.05)}}
+.box{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;padding:20px;width:100%;max-width:420px}
+.ava{width:145px;height:165px;margin-bottom:32px;filter:drop-shadow(0 0 12px rgba(255,255,255,.08))}
+.ttl{font-size:20px;font-weight:700;letter-spacing:5px;margin-bottom:36px;text-shadow:0 0 10px rgba(255,255,255,.45)}
+.play{width:78px;height:78px;border-radius:50%;border:2px solid #fff;background:rgba(5,5,5,.7);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s;box-shadow:0 0 15px rgba(255,255,255,.15);margin-bottom:32px}
+.play:hover{box-shadow:0 0 25px rgba(255,255,255,.45);transform:scale(1.04)}
+.ico{width:0;height:0;border-top:12px solid transparent;border-bottom:12px solid transparent;border-left:20px solid #fff;margin-left:5px;transition:.2s}
+.play.on{animation:pulse .6s infinite alternate}
+.play.on .ico{width:16px;height:18px;border:none;border-left:5px solid #fff;border-right:5px solid #fff;margin-left:0}
+@keyframes pulse{from{box-shadow:0 0 12px rgba(255,255,255,.25)}to{box-shadow:0 0 28px rgba(255,255,255,.75)}}
+.dl{background:#fff;color:#050505;border:none;padding:15px 38px;font:700 15px 'Courier New',monospace;letter-spacing:3px;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(12px);transition:.8s;box-shadow:0 0 20px rgba(255,255,255,.2)}
+.dl.show{opacity:1;visibility:visible;transform:translateY(0)}
+.dl:hover{box-shadow:0 0 28px rgba(255,255,255,.65)}
+</style>
+</head>
+<body>
+<div class="eyes" id="eyes"></div>
+<div class="box">
+  <svg class="ava" viewBox="0 0 200 220" xmlns="http://w3.org">
+    <path d="M58 62L66 18Q100 12 134 18L142 62Z" fill="#fff"/>
+    <path d="M26 64Q100 54 174 64Q176 72 170 74Q100 66 30 74Q24 72 26 64Z" fill="#fff"/>
+    <circle cx="77" cy="94" r="16" fill="none" stroke="#fff" stroke-width="3.5"/>
+    <circle cx="123" cy="94" r="16" fill="none" stroke="#fff" stroke-width="3.5"/>
+    <path d="M93 92Q100 88 107 92" fill="none" stroke="#fff" stroke-width="3.5"/>
+    <path d="M40 205L46 135Q48 122 65 120H82L100 158 118 120H135Q152 122 154 135L160 205Z" fill="#fff"/>
+    <polygon points="75,120 88,155 76,162 67,138" fill="#050505"/>
+    <polygon points="125,120 112,155 124,162 133,138" fill="#050505"/>
+    <polygon points="95,148 105,148 108,195 100,205 92,195" fill="#9a9a9a"/>
+  </svg>
+  <div class="ttl">ДОБРО ПОЖАЛОВАТЬ</div>
+  <button class="play" id="pBtn" aria-label="Play"><div class="ico"></div></button>
+  <button class="dl" id="dBtn">[ СКАЧАТЬ ]</button>
+</div>
+<script>
+const TXT = "@SIGNAL-01-X YOUTUBE";
+const MAP = {
+  A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",
+  K:"-.-",L:".-..",M:"--",N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",
+  U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--..",
+  0:"-----",1:".----",2:"..---",3:"...--",4:"....-",5:".....",6:"-....",7:"--...",8:"---..",9:"----.",
+  "@":".--.-.","-":"-....-"
+};
+
+const eyesBox = document.getElementById("eyes");
+for (let i = 1; i <= 6; i++) {
+  const d = document.createElement("div");
+  d.className = "eye e" + i;
+  d.innerHTML = `<svg viewBox="0 0 100 50" width="100%" height="100%" xmlns="http://w3.org"><path d="M5 25Q50-5 95 25Q50 55 5 25Z" fill="none" stroke="#fff" stroke-width="2"/><circle cx="50" cy="25" r="13" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="50" cy="25" r="5" fill="#fff"/></svg>`;
+  eyesBox.appendChild(d);
+}
+
+const pBtn = document.getElementById("pBtn"), dBtn = document.getElementById("dBtn"), eyes = document.querySelectorAll(".eye");
+let ctx, playing = false, stopReq = false, eyesShown = false, wavUrl = null;
+const DOT = 0.085, FREQ = 620;
+
+function showEyes() {
+  if (eyesShown) return;
+  eyesShown = true;
+  [2, 1, 5, 0, 4, 3].forEach((idx, step) => setTimeout(() => eyes[idx].classList.add("vis"), step * 350));
+}
+
+function makeWav(str) {
+  const sr = 22050, up = str.toUpperCase(), tl = [{ s: 0, d: 0.4 }];
+  for (const ch of up) {
+    if (ch === " ") { tl.push({ s: 0, d: DOT * 4 }); continue; }
+    const c = MAP[ch]; if (!c) continue;
+    for (let j = 0; j < c.length; j++) {
+      tl.push({ s: 1, d: c[j] === "." ? DOT : DOT * 3 });
+      if (j < c.length - 1) tl.push({ s: 0, d: DOT });
+    }
+    tl.push({ s: 0, d: DOT * 3 });
+  }
+  tl.push({ s: 0, d: 0.4 });
+
+  const total = tl.reduce((a, b) => a + b.d, 0), samples = Math.floor(total * sr);
+  const buf = new ArrayBuffer(44 + samples * 2), v = new DataView(buf);
+  const wStr = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+
+  wStr(0, "RIFF"); v.setUint32(4, 36 + samples * 2, true); wStr(8, "WAVE"); wStr(12, "fmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true);
+  v.setUint16(34, 16, true); wStr(36, "data"); v.setUint32(40, samples * 2, true);
+
+  let idx = 0, fade = Math.floor(0.006 * sr);
+  for (const b of tl) {
+    const len = Math.floor(b.d * sr);
+    for (let s = 0; s < len && idx < samples; s++, idx++) {
+      let amp = 0;
+      if (b.s) {
+        const env = s < fade ? s / fade : (s > len - fade ? (len - s) / fade : 1);
+        amp = Math.sin(2 * Math.PI * FREQ * (s / sr)) * 0.65 * env;
+      }
+      v.setInt16(44 + idx * 2, amp * 32767, true);
+    }
+  }
+  return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+}
+
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function tone(sec) {
+  return new Promise(r => {
+    if (stopReq) return r();
+    const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+    o.frequency.value = FREQ;
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.exponentialRampToValueAtTime(0.45, t + 0.008);
+    g.gain.setValueAtTime(0.45, t + sec - 0.008);
+    g.gain.exponentialRampToValueAtTime(0.001, t + sec);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + sec); o.onended = r;
+  });
+}
+
+async function run() {
+  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (ctx.state === "suspended") await ctx.resume();
+  playing = true; stopReq = false; pBtn.classList.add("on"); showEyes();
+
+  for (const ch of TXT.toUpperCase()) {
+    if (stopReq) break;
+    if (ch === " ") { await wait(DOT * 4000); continue; }
+    const c = MAP[ch]; if (!c) continue;
+    for (let j = 0; j < c.length; j++) {
+      if (stopReq) break;
+      await tone(c[j] === "." ? DOT : DOT * 3);
+      if (j < c.length - 1) await wait(DOT * 1000);
+    }
+    await wait(DOT * 3000);
+  }
+  playing = false; pBtn.classList.remove("on");
+  if (!stopReq) {
+    if (!wavUrl) wavUrl = makeWav(TXT);
+    dBtn.classList.add("show");
+  }
+}
+
+pBtn.onclick = () => { if (playing) { stopReq = true; playing = false; pBtn.classList.remove("on"); } else run(); };
+dBtn.onclick = () => {
+  if (!wavUrl) wavUrl = makeWav(TXT);
+  const a = document.createElement("a"); a.href = wavUrl; a.download = "signal-01.wav"; a.click();
+};
+</script>
+</body>
+</html>
